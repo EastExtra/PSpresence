@@ -8,9 +8,7 @@
 
 <br>
 
-**See what your friends are working on, not just what they're playing.**
-
-A lightweight macOS menu bar app that turns your active window into a Discord Rich Presence status.
+A small macOS menu bar app that shows what you're working on as your Discord status.
 
 <br>
 
@@ -29,19 +27,19 @@ A lightweight macOS menu bar app that turns your active window into a Discord Ri
 
 ## What it does
 
-Most Discord presence tools stop at games and Spotify. PSPresence shows the work itself, so friends and collaborators can see what you're actually doing.
+Most Discord presence tools only cover games and Spotify. I wanted one that shows the stuff I'm actually working on, so friends can see what I'm up to.
 
-- **Detects your active app and window** using AppleScript, with no screen recording or extra system access.
-- **Turns raw window titles into readable status**, for example `Editing main.py` instead of a long editor title.
-- **Updates Discord only when something changes**, and reconnects on its own if Discord restarts.
-- **Lives in the menu bar** with a live status line, a one-click pause, and an About window.
+- Checks your active app and window with AppleScript. No screen recording or extra permissions needed.
+- Cleans up messy window titles, so you see `Editing main.py` instead of a giant editor title.
+- Only updates Discord when something actually changes, and reconnects by itself if Discord restarts.
+- Sits in the menu bar with a status line, a pause button, and an About window.
 
 | Menu item | What it does |
 | --- | --- |
-| Status line | Shows exactly what is being shared right now |
-| Pause / Resume sharing | Clears your Discord status immediately and stops updates until resumed |
+| Status line | Shows what's being shared right now |
+| Pause / Resume sharing | Clears your Discord status right away and stops updating until you resume |
 | About | Opens the About window |
-| Quit | Clears your status, then exits |
+| Quit | Clears your status, then closes the app |
 
 ## How it works
 
@@ -54,20 +52,20 @@ flowchart LR
     E -. pause / resume .-> C
 ```
 
-| File | Role |
+| File | What it does |
 | --- | --- |
-| `presence.py` | Window detection and the Discord connection (also runnable on its own in the terminal) |
+| `presence.py` | Finds the active window and connects to Discord (you can also run it by itself in the terminal) |
 | `par.py` | Turns app names and window titles into the two lines shown on Discord |
-| `menubar.py` | The menu bar app that ties everything together |
+| `menubar.py` | The menu bar app that ties it all together |
 
-**Built with:** Python 3.14, [uv](https://docs.astral.sh/uv/), [pypresence](https://github.com/qwertyquerty/pypresence), [rumps](https://github.com/jaredks/rumps), AppleScript via `subprocess`.
+**Built with:** Python 3.14, [uv](https://docs.astral.sh/uv/), [pypresence](https://github.com/qwertyquerty/pypresence), [rumps](https://github.com/jaredks/rumps), and AppleScript run through `subprocess`.
 
 ## Getting started
 
-**Requirements**
+**You'll need**
 
-- macOS
-- Discord desktop app, running
+- A Mac
+- The Discord desktop app, open and running
 - Python 3.14 and [uv](https://docs.astral.sh/uv/)
 - Accessibility permission for your terminal (System Settings → Privacy & Security → Accessibility). Without it, window titles come back empty.
 
@@ -80,22 +78,22 @@ uv sync
 uv run menubar.py
 ```
 
-A logo appears in your menu bar and your Discord status starts updating. To run without the menu bar, use `uv run presence.py` and stop it with Ctrl+C.
+You should see an icon show up in your menu bar, and your Discord status will start updating. If you don't want the menu bar, run `uv run presence.py` instead and stop it with Ctrl+C.
 
-**Using your own Discord app:** create one in the Discord Developer Portal and replace `CLIENT_ID` in `presence.py`. The client ID is a public identifier, not a secret.
+**Want to use your own Discord app?** Make one in the Discord Developer Portal and swap out `CLIENT_ID` in `presence.py`. The client ID isn't a secret, so it's fine to have it in the code.
 
 ## Privacy
 
 > [!WARNING]
-> Window titles are shown **publicly** on your Discord profile. Browser tabs, email subjects and chat names can all appear. Use **Pause sharing** before opening anything private. App allowlisting and title redaction are the top roadmap items for this reason.
+> Your window titles show up **publicly** on your Discord profile. That includes browser tabs, email subjects, and chat names. Hit **Pause sharing** before you open anything private. This is why app allowlisting and title redaction are at the top of my to-do list.
 
-## Engineering notes
+## Some notes on how I built it
 
-- **AppleScript instead of a cross-platform library.** PyGetWindow's macOS support is largely unimplemented, so PSPresence asks System Events directly for the frontmost app and its window title.
-- **Change-driven updates.** Presence is only pushed when the window actually changes, not on every poll.
-- **Resilient connection.** If Discord isn't running yet or the connection drops, the app reconnects on the next tick instead of crashing.
-- **Non-blocking by design.** Polling runs on a `rumps` timer rather than a sleep loop, so the menu stays responsive. Retries happen on the next tick instead of blocking.
-- **Small, separable modules.** Detection, title parsing and UI live in separate files, which keeps each piece testable and replaceable.
+- **AppleScript instead of a cross-platform library.** PyGetWindow barely supports macOS, so I just ask System Events for the frontmost app and its window title.
+- **Only updates when something changes.** It doesn't push to Discord on every poll, just when the window is different.
+- **Handles Discord going away.** If Discord isn't running yet or the connection drops, the app tries again on the next tick instead of crashing.
+- **Doesn't freeze the menu.** Polling runs on a `rumps` timer instead of a sleep loop, so the menu stays responsive.
+- **Split into small files.** Detection, title parsing, and the UI are separate, so each one is easy to test or swap out.
 
 ## Roadmap
 
@@ -104,14 +102,14 @@ A logo appears in your menu bar and your Discord status starts updating. To run 
 - [x] Readable title parsing
 - [x] Menu bar app with pause / resume
 - [ ] App allowlist and title redaction
-- [ ] Smarter filename detection in browsers
-- [ ] Update throttling to respect Discord's rate limit
-- [ ] Music and video detection (a terminal prototype for video detection works)
+- [ ] Better filename detection in browsers
+- [ ] Throttle updates to stay under Discord's rate limit
+- [ ] Music and video detection (I have a working terminal prototype for video)
 - [ ] Idle detection
 - [ ] Packaged `.app` with launch at login
 
-**Known limitations:** filename detection can misfire on browser titles that contain version numbers, and window titles are sent unfiltered for now (see Privacy).
+**Known issues:** filename detection can get confused by browser titles with version numbers in them, and for now window titles are sent as-is with no filtering (see Privacy).
 
 ## Author
 
-Built by [@EastExtra](https://github.com/EastExtra).
+Made by [@EastExtra](https://github.com/EastExtra).
