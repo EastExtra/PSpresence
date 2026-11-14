@@ -27,12 +27,11 @@ A small macOS menu bar app that shows what you're working on as your Discord sta
 
 ## What it does
 
-Most Discord presence tools only cover games and Spotify. I wanted one that shows the stuff I'm actually working on, so friends can see what I'm up to.
+I wanted a Discord status that just shows what I'm actually doing on my computer. Most presence tools only cover games and Spotify, which is the stuff people pick to show off. This one is meant to be more honest than that. It's not a productivity tracker or anything like it, and it isn't trying to make me look busy.
 
-- Checks your active app and window with AppleScript. No screen recording or extra permissions needed.
-- Cleans up messy window titles, so you see `Editing main.py` instead of a giant editor title.
-- Only updates Discord when something actually changes, and reconnects by itself if Discord restarts.
-- Sits in the menu bar with a status line, a pause button, and an About window.
+PSPresence checks which app and window you have open (using AppleScript, so no screen recording) and turns that into a Discord status. It also cleans up the window title a bit, so you get `Editing main.py` instead of some huge editor title.
+
+It only updates Discord when the window changes, and if Discord restarts it just reconnects. It sits in your menu bar, where you can see what it's currently sharing, pause it, open the About window, or quit. Pausing and quitting both clear your status right away.
 
 | Menu item | What it does |
 | --- | --- |
@@ -41,22 +40,7 @@ Most Discord presence tools only cover games and Spotify. I wanted one that show
 | About | Opens the About window |
 | Quit | Clears your status, then closes the app |
 
-## How it works
 
-```mermaid
-flowchart LR
-    A["Active window<br/>(AppleScript via System Events)"] --> B["par.py<br/>parse title"]
-    B --> C["pypresence<br/>Discord IPC"]
-    C --> D["Discord profile"]
-    E["menubar.py<br/>rumps timer + menu"] -. polls every 2s .-> A
-    E -. pause / resume .-> C
-```
-
-| File | What it does |
-| --- | --- |
-| `presence.py` | Finds the active window and connects to Discord (you can also run it by itself in the terminal) |
-| `par.py` | Turns app names and window titles into the two lines shown on Discord |
-| `menubar.py` | The menu bar app that ties it all together |
 
 **Built with:** Python 3.14, [uv](https://docs.astral.sh/uv/), [pypresence](https://github.com/qwertyquerty/pypresence), [rumps](https://github.com/jaredks/rumps), and AppleScript run through `subprocess`.
 
@@ -64,10 +48,10 @@ flowchart LR
 
 **You'll need**
 
-- A Mac
+- A Mac (or virutal mac enviroment) 
 - The Discord desktop app, open and running
 - Python 3.14 and [uv](https://docs.astral.sh/uv/)
-- Accessibility permission for your terminal (System Settings → Privacy & Security → Accessibility). Without it, window titles come back empty.
+
 
 **Run it**
 
@@ -85,7 +69,7 @@ You should see an icon show up in your menu bar, and your Discord status will st
 ## Privacy
 
 > [!WARNING]
-> Your window titles show up **publicly** on your Discord profile. That includes browser tabs, email subjects, and chat names. Hit **Pause sharing** before you open anything private. This is why app allowlisting and title redaction are at the top of my to-do list.
+> The window titles show up **publicly** on the Discord profile. That includes browser tabs, email subjects, and chat names. Hit **Pause sharing** before you open anything private. This is why app allowlisting and title redaction are at the top of my to-do list.
 
 ## Some notes on how I built it
 
