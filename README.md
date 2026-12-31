@@ -59,6 +59,7 @@ It only updates Discord when the window changes, and if Discord restarts it just
 git clone https://github.com/EastExtra/PSpresence.git
 cd PSpresence
 uv sync
+clang -dynamiclib -O2 -Wall -o native/libpsidle.dylib native/idle.c -framework ApplicationServices
 uv run menubar.py
 ```
 

@@ -21,6 +21,9 @@ jobs:
       - name: Lint
         run: uv run ruff check --select E9,F .
 
+      - name: Build native library
+        run: clang -dynamiclib -O2 -Wall -o native/libpsidle.dylib native/idle.c -framework ApplicationServices
+
       - name: Check that the app imports
         run: uv run python -c "import menubar"
 

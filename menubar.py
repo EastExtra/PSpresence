@@ -2,6 +2,9 @@ import time
 import rumps
 from presence import get_active_app, get_active_window_title, connect
 from par import parse_title
+from idle import idle_seconds
+
+IDLE_LIMIT = 300 #seconds 
 
 
 class PresenceApp(rumps.App):
@@ -11,6 +14,7 @@ class PresenceApp(rumps.App):
         self.rpc = None
         self.last_state = None
         self.paused = False
+        self.idle = False
         self.start_time = time.time()
 
         self.status_item = rumps.MenuItem("Starting...")
@@ -25,6 +29,14 @@ class PresenceApp(rumps.App):
     def tick(self, _):
         if self.paused:
             return
+
+        if idle_seconds() >= IDLE_LIMIT:
+            if not self.idle: 
+                self.idle = True
+                self.clear_presence()
+                self.status_item.title = "Idle (nothing shared)"
+            return 
+        self.idle = False 
 
         app = get_active_app()
         title = get_active_window_title()
